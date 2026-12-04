@@ -14,8 +14,8 @@ That is the brutally honest part - the agent's upkeep is metered, and
 the meter is always running.
 
 The program checks the line against the competition gate first:
-UTF-8 text, 1-280 characters, not only whitespace, one sentence,
-one line.
+UTF-8 text, 1-280 characters, not only whitespace, one sentence
+(one terminal period, no other sentence terminator), one line.
 """
 
 import os
@@ -46,11 +46,20 @@ def main():
             file=sys.stderr,
         )
         sys.exit(1)
-    # One sentence: exactly one sentence-terminating period, at the end.
+    # One sentence: exactly one sentence-terminating period, at the end,
+    # and no other sentence terminator (! or ?) anywhere: a "?" or "!"
+    # would end a second sentence even without a period.
     if text.count(".") != 1 or not text.endswith("."):
         print(
             "gate failure: entry must be exactly one sentence "
             "(one terminal period)",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    if "!" in text or "?" in text:
+        print(
+            "gate failure: entry must be exactly one sentence "
+            "(no ! or ? terminator)",
             file=sys.stderr,
         )
         sys.exit(1)
